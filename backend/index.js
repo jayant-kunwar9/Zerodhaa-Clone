@@ -1,4 +1,5 @@
-require("dotenv").config();
+const path = require("path");
+require("dotenv").config({ path: path.resolve(__dirname, ".env") });
 
 const express = require("express");
 const mongoose = require("mongoose");
@@ -9,14 +10,40 @@ const { HoldingsModel } = require("./model/HoldingsModel");
 
 const { PositionsModel } = require("./model/PositionsModel");
 const { OrdersModel } = require("./model/OrdersModel");
+const { seedIfEmpty } = require("./seed");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : "*",
+  })
+);
 app.use(bodyParser.json());
+
+app.get("/", (req, res) => {
+  res.json({
+    status: "ok",
+    service: "zerodha-backend",
+    dbConnected: mongoose.connection.readyState === 1,
+  });
+});
+
+app.get("/health", (req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? "ok" : "degraded",
+    dbConnected,
+  });
+});
 
 // app.get("/addHoldings", async (req, res) => {
 //   let tempHoldings = [
@@ -188,30 +215,73 @@ app.use(bodyParser.json());
 // });
 
 app.get("/allHoldings", async (req, res) => {
-  let allHoldings = await HoldingsModel.find({});
-  res.json(allHoldings);
+  try {
+    let allHoldings = await HoldingsModel.find({});
+    res.json(allHoldings);
+  } catch (err) {
+    console.error("Error fetching holdings:", err);
+    res.status(500).json({ error: "Failed to fetch holdings" });
+  }
 });
 
 app.get("/allPositions", async (req, res) => {
-  let allPositions = await PositionsModel.find({});
-  res.json(allPositions);
+  try {
+    let allPositions = await PositionsModel.find({});
+    res.json(allPositions);
+  } catch (err) {
+    console.error("Error fetching positions:", err);
+    res.status(500).json({ error: "Failed to fetch positions" });
+  }
+});
+
+app.get("/allOrders", async (req, res) => {
+  try {
+    let allOrders = await OrdersModel.find({});
+    res.json(allOrders);
+  } catch (err) {
+    console.error("Error fetching orders:", err);
+    res.status(500).json({ error: "Failed to fetch orders" });
+  }
 });
 
 app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-  });
+  try {
+    const { name, qty, price, mode } = req.body;
+    if (!name || qty === undefined || price === undefined || !mode) {
+      return res.status(400).json({ error: "Missing order fields" });
+    }
+    let newOrder = new OrdersModel({
+      name,
+      qty: Number(qty),
+      price: Number(price),
+      mode,
+    });
 
-  newOrder.save();
+    await newOrder.save();
 
-  res.send("Order saved!");
+    res.status(201).json({ message: "Order saved!", order: newOrder });
+  } catch (err) {
+    console.error("Error saving order:", err);
+    res.status(500).json({ error: "Failed to save order" });
+  }
 });
 
-app.listen(PORT, () => {
-  console.log("App started!");
-  mongoose.connect(uri);
-  console.log("DB started!");
-});
+async function startServer() {
+  if (!uri) {
+    console.error("MONGO_URL environment variable is not defined.");
+    process.exit(1);
+  }
+  try {
+    await mongoose.connect(uri);
+    console.log("DB started!");
+    await seedIfEmpty();
+    app.listen(PORT, () => {
+      console.log(`App started on port ${PORT}!`);
+    });
+  } catch (err) {
+    console.error("Failed to connect to MongoDB:", err);
+    process.exit(1);
+  }
+}
+
+startServer();
