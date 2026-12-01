@@ -1,98 +1,114 @@
 import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "./AuthContext";
 
-import { Link } from "react-router-dom";
+const FRONTEND_URL =
+  process.env.REACT_APP_FRONTEND_URL || "http://localhost:3000";
+
+function getInitials(name) {
+  const parts = String(name || "User")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return `${parts[0][0] || ""}${parts[1][0] || ""}`.toUpperCase();
+}
 
 const Menu = () => {
-  const [selectedMenu, setSelectedMenu] = useState(0);
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
-  const handleMenuClick = (index) => {
-    setSelectedMenu(index);
-  };
+  const navItems = [
+    { label: "Dashboard", to: "/" },
+    { label: "Orders", to: "/orders" },
+    { label: "Holdings", to: "/holdings" },
+    { label: "Positions", to: "/positions" },
+    { label: "Funds", to: "/funds" },
+    { label: "Apps", to: "/apps" },
+  ];
 
-  const handleProfileClick = (index) => {
-    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+  const handleLogout = () => {
+    setIsProfileDropdownOpen(false);
+    logout();
+    navigate("/login");
   };
-
-  const menuClass = "menu";
-  const activeMenuClass = "menu selected";
 
   return (
     <div className="menu-container">
-      <img src="logo.png" style={{ width: "50px" }} />
+      <div className="menu-brand">
+        <Link to="/" title="Kite Simulated Dashboard">
+          <img src="/logo.png" alt="Kite Logo" style={{ width: "36px" }} />
+        </Link>
+        <span className="sim-badge">SIMULATED</span>
+      </div>
+
       <div className="menus">
         <ul>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/"
-              onClick={() => handleMenuClick(0)}
-            >
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/orders"
-              onClick={() => handleMenuClick(1)}
-            >
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
-                Orders
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/holdings"
-              onClick={() => handleMenuClick(2)}
-            >
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/positions"
-              onClick={() => handleMenuClick(3)}
-            >
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="funds"
-              onClick={() => handleMenuClick(4)}
-            >
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to="/apps"
-              onClick={() => handleMenuClick(6)}
-            >
-              <p className={selectedMenu === 6 ? activeMenuClass : menuClass}>
-                Apps
-              </p>
-            </Link>
-          </li>
+          {navItems.map((item) => {
+            const isSelected = location.pathname === item.to;
+            return (
+              <li key={item.to}>
+                <Link
+                  style={{ textDecoration: "none" }}
+                  to={item.to}
+                  onClick={() => setIsProfileDropdownOpen(false)}
+                >
+                  <p className={isSelected ? "menu selected" : "menu"}>
+                    {item.label}
+                  </p>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
         <hr />
-        <div className="profile" onClick={handleProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">USERID</p>
+        <div className="profile-wrapper">
+          <div
+            className="profile"
+            onClick={() => setIsProfileDropdownOpen((open) => !open)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                setIsProfileDropdownOpen((open) => !open);
+              }
+            }}
+          >
+            <div className="avatar">{getInitials(user?.name)}</div>
+            <p className="username">{user?.name || "Trader"}</p>
+          </div>
+
+          {isProfileDropdownOpen && (
+            <div className="profile-dropdown">
+              <p className="profile-name">{user?.name}</p>
+              <p className="profile-email">{user?.email}</p>
+              <p className="profile-cash">
+                Cash: ₹
+                {Number(user?.balance || 0).toLocaleString("en-IN", {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </p>
+              <a
+                href={FRONTEND_URL}
+                className="profile-action-link"
+                onClick={() => setIsProfileDropdownOpen(false)}
+              >
+                Landing Website
+              </a>
+              <button
+                type="button"
+                className="profile-logout-btn"
+                onClick={handleLogout}
+              >
+                Log out
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

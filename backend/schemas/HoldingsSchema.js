@@ -1,6 +1,7 @@
 const { Schema } = require("mongoose");
 
 const HoldingsSchema = new Schema({
+  user: { type: Schema.Types.ObjectId, ref: "User", index: true },
   name: String,
   qty: Number,
   avg: Number,
@@ -9,5 +10,7 @@ const HoldingsSchema = new Schema({
   day: String,
   isLoss: Boolean,
 });
+
+HoldingsSchema.index({ user: 1, name: 1 }, { unique: true });
 
 module.exports = { HoldingsSchema };

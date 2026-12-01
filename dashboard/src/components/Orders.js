@@ -1,31 +1,56 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
-
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3002";
+import { api, errorMessage } from "../api";
+import { useAuth } from "./AuthContext";
 
 const Orders = () => {
+  const { revision } = useAuth();
   const [allOrders, setAllOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get(`${API_URL}/allOrders`)
+    let active = true;
+    setLoading(true);
+    setError("");
+    api
+      .get("/allOrders")
       .then((res) => {
-        setAllOrders(res.data);
+        if (active) {
+          setAllOrders(res.data || []);
+        }
       })
       .catch((err) => {
-        console.error("Failed to fetch orders:", err);
+        if (active) {
+          setError(errorMessage(err));
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
       });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [revision]);
+
+  if (loading) {
+    return <p className="status-message">Loading order history...</p>;
+  }
+
+  if (error) {
+    return <div className="alert-box alert-error">{error}</div>;
+  }
 
   if (allOrders.length === 0) {
     return (
       <div className="orders">
         <div className="no-orders">
-          <p>You haven't placed any orders today</p>
+          <p>You haven't placed any simulated orders yet</p>
 
-          <Link to={"/"} className="btn">
-            Get started
+          <Link to="/" className="btn">
+            Go to Dashboard
           </Link>
         </div>
       </div>
@@ -35,25 +60,43 @@ const Orders = () => {
   return (
     <>
       <h3 className="title">Orders ({allOrders.length})</h3>
-      <div className="order-table">
+      <div className="order-table table-scroll">
         <table>
           <thead>
             <tr>
+              <th>Time</th>
               <th>Instrument</th>
+              <th>Type</th>
               <th>Qty.</th>
               <th>Price</th>
-              <th>Mode</th>
+              <th>Value</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
-            {allOrders.map((order, index) => (
-              <tr key={order._id || index}>
-                <td>{order.name}</td>
-                <td>{order.qty}</td>
-                <td>{Number(order.price).toFixed(2)}</td>
-                <td>{order.mode}</td>
-              </tr>
-            ))}
+            {allOrders.map((order, index) => {
+              const total = Number(order.qty) * Number(order.price);
+              const isSell = order.mode === "SELL";
+              return (
+                <tr key={order._id || index}>
+                  <td>
+                    {order.createdAt
+                      ? new Date(order.createdAt).toLocaleString("en-IN")
+                      : "—"}
+                  </td>
+                  <td>{order.name}</td>
+                  <td>
+                    <span className={`mode-pill ${isSell ? "pill-sell" : "pill-buy"}`}>
+                      {order.mode}
+                    </span>
+                  </td>
+                  <td>{order.qty}</td>
+                  <td>₹{Number(order.price).toFixed(2)}</td>
+                  <td>₹{total.toFixed(2)}</td>
+                  <td>{order.status || "FILLED"}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

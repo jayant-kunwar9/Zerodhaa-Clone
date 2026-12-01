@@ -1,59 +1,54 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { dashboardHref, getToken } from "../api";
 
 function Footer() {
   return (
     <footer style={{ backgroundColor: "rgb(250, 250, 250)" }}>
       <div className="container border-top mt-5">
         <div className="row mt-5">
-          <div className="col">
-            <img src="media/images/logo.svg" style={{ width: "50%" }} />
-            <p>
-              &copy; 2010 - 2024, Not Zerodha Broking Ltd. All rights reserved.
+          <div className="col-md-3 col-6 mb-4">
+            <img src="/media/images/logo.svg" alt="Zerodha Logo" style={{ width: "50%" }} />
+            <p className="mt-3">
+              &copy; 2010 - 2026, student simulation. Not Zerodha Broking Ltd.
             </p>
           </div>
-          <div className="col">
+          <div className="col-md-3 col-6 mb-4">
             <p>Company</p>
-            <a href="">About</a>
+            <Link to="/about">About</Link>
             <br />
-            <a href="">Products</a>
+            <Link to="/product">Products</Link>
             <br />
-            <a href="">Pricing</a>
+            <Link to="/pricing">Pricing</Link>
             <br />
-            <a href="">Referral programme</a>
-            <br />
-            <a href="">Careers</a>
-            <br />
-            <a href="">Zerodha.tech</a>
-            <br />
-            <a href="">Press & media</a>
-            <br />
-            <a href="">Zerodha cares (CSR)</a>
+            <Link to="/support">Support desk</Link>
             <br />
           </div>
-          <div className="col">
+          <div className="col-md-3 col-6 mb-4">
             <p>Support</p>
-            <a href="">Contact</a>
+            <Link to="/support">Contact</Link>
             <br />
-            <a href="">Support portal</a>
+            <Link to="/support">Support portal</Link>
             <br />
-            <a href="">Z-Connect blog</a>
-            <br />
-            <a href="">List of charges</a>
-            <br />
-            <a href="">Downloads & resources</a>
+            <Link to="/pricing">List of charges</Link>
             <br />
           </div>
-          <div className="col">
+          <div className="col-md-3 col-6 mb-4">
             <p>Account</p>
-            <a href="">Open an account</a>
+            <Link to="/signup">Open an account</Link>
             <br />
-            <a href="">Fund transfer</a>
+            <Link to="/login">Log in</Link>
             <br />
-            <a href="">60 day challenge</a>
+            <a href={getToken() ? dashboardHref() : "/login"}>Fund transfer</a>
             <br />
           </div>
         </div>
         <div className="mt-5 text-muted" style={{ fontSize: "14px" }}>
+          <p>
+            The regulatory text below is descriptive background copied for the
+            landing-page layout. This application is not a broker, does not use
+            those registrations, and cannot place real market orders.
+          </p>
           <p>
             Zerodha Broking Ltd.: Member of NSE​ &​ BSE – SEBI Registration no.:
             INZ000031633 CDSL: Depository services through Zerodha Securities

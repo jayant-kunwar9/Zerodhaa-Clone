@@ -1,7 +1,22 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { clearToken, dashboardHref, getToken } from "../api";
 
 function Navbar() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [signedIn, setSignedIn] = useState(Boolean(getToken()));
+
+  useEffect(() => {
+    setSignedIn(Boolean(getToken()));
+  }, [location]);
+
+  const handleLogout = () => {
+    clearToken();
+    setSignedIn(false);
+    navigate("/login");
+  };
+
   return (
     <nav
       className="navbar navbar-expand-lg border-bottom"
@@ -10,8 +25,8 @@ function Navbar() {
       <div className="container p-2">
         <Link className="navbar-brand" to="/">
           <img
-            src="media/images/logo.svg"
-            style={{ width: "25%" }}
+            src="/media/images/logo.svg"
+            style={{ width: "130px" }}
             alt="Zerodha Logo"
           />
         </Link>
@@ -27,35 +42,55 @@ function Navbar() {
           <span className="navbar-toggler-icon"></span>
         </button>
         <div className="collapse navbar-collapse" id="navbarSupportedContent">
-          <form className="d-flex ms-auto" role="search">
-            <ul className="navbar-nav mb-lg-0">
-              <li className="nav-item">
-                <Link className="nav-link active" aria-current="page" to="/signup">
-                  Signup
+          <ul className="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li className="nav-item">
+              <Link className="nav-link active" to="/signup">
+                Signup
+              </Link>
+            </li>
+            <li className="nav-item">
+              {signedIn ? (
+                <a className="nav-link active" href={dashboardHref()}>
+                  Dashboard
+                </a>
+              ) : (
+                <Link className="nav-link active" to="/login">
+                  Login
                 </Link>
+              )}
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link active" to="/about">
+                About
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link active" to="/product">
+                Product
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link active" to="/pricing">
+                Pricing
+              </Link>
+            </li>
+            <li className="nav-item">
+              <Link className="nav-link active" to="/support">
+                Support
+              </Link>
+            </li>
+            {signedIn && (
+              <li className="nav-item ms-lg-3">
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary btn-sm"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </button>
               </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/about">
-                  About
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/product">
-                  Product
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/pricing">
-                  Pricing
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link className="nav-link active" to="/support">
-                  Support
-                </Link>
-              </li>
-            </ul>
-          </form>
+            )}
+          </ul>
         </div>
       </div>
     </nav>

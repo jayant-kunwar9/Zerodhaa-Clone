@@ -7,31 +7,42 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+img {
+  max-width: 100%;
+  height: auto;
+}
+
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
 
-.nav-link{
-  margin-left: 40px;
+@media (min-width: 992px) {
+  .nav-link {
+    margin-left: 32px;
+  }
 }
 
-#supportHero{
+#supportHero {
   background-color: rgb(56, 126, 209);
   color: white;
 }
 
-#supportHero a{
+#supportHero a {
   color: white;
 }
 
-#supportWrapper{
+#supportWrapper {
   display: flex;
   justify-content: space-between;
-  margin: 0 150px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  max-width: 1140px;
+  margin: 0 auto;
 }
 
-#supportHero input{
+#supportHero input {
   padding: 20px 50px;
   width: 100%;
   font-size: 20px;

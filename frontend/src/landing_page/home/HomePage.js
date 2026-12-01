@@ -6,11 +6,13 @@ import Pricing from "./Pricing";
 import Education from "./Education";
 
 import OpenAccount from "../OpenAccount";
+import MarketStrip from "./MarketStrip";
 
 function HomePage() {
   return (
     <>
       <Hero />
+      <MarketStrip />
       <Awards />
       <Stats />
       <Pricing />
